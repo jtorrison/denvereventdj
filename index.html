@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-hero-default="cinematic">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -64,7 +64,11 @@
   <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-300-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Design system boot: sets html classes before first paint (motion only when the visitor hasn't asked for reduced motion) -->
+  <script>(function(h){var q=new URLSearchParams(location.search),c=h.classList;c.add('js');var v=q.get('hero')||h.getAttribute('data-hero-default')||'classic';c.add(v==='classic'?'hero-classic':'hero-cinematic');if(q.get('story')==='off')c.add('story-off');if(q.get('motion')==='reduced')c.add('force-reduce');else if(matchMedia('(prefers-reduced-motion: no-preference)').matches)c.add('motion');})(document.documentElement);</script>
   <link rel="stylesheet" href="/styles.css?v=20261201" />
+  <link rel="stylesheet" href="/assets/css/system.css?v=20261201" />
+  <script src="/assets/js/motion.js?v=20261201" defer></script>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-QXX13HK13B"></script>
@@ -75,7 +79,7 @@
     gtag('config', 'G-QXX13HK13B');
   </script>
 </head>
-<body>
+<body class="ds">
 
   <!-- PARTIAL:HEADER -->
 <!-- PHONE BAR --><div class="phone-bar">
@@ -109,6 +113,7 @@
   <a href="/contact/" class="btn-nav" onclick="toggleNav()" data-ga-event="book_a_call_click" data-ga-label="nav_mobile">Check My Date</a>
 </div>
 <!-- /PARTIAL:HEADER -->
+<main id="main">
 
   <!-- ── HERO ────────────────────────────────────── -->
   <section class="hero">
@@ -122,8 +127,9 @@
       </picture>
     </div>
     <div class="hero-overlay"></div>
+    <div class="hero-scrim-deep" aria-hidden="true"></div>
     <div class="hero-content">
-      <h1>Denver's Favorite<br /><em class="rotating-text">Wedding DJ</em></h1>
+      <h1><span class="line"><span>Denver's Favorite</span></span><span class="line"><em class="rotating-text">Wedding DJ</em></span></h1>
       <p class="hero-sub hero-sub-wide">The right music. The right energy. A night that feels like yours.</p>
       <p class="hero-sub">I'm Josh. I DJ the party, help plan the sound, and work with you to make the whole music experience happen.</p>
       <div class="hero-actions">
@@ -131,12 +137,13 @@
         <a href="tel:7204455369" class="btn-ghost">&#9742; Call or Text Josh</a>
       </div>
     </div>
+    <span class="hero-cue" aria-hidden="true"></span>
   </section>
 
   <!-- ── PROOF BAR ──────────────────────────────── -->
   <section class="stats">
     <div class="stat-item">
-      <span class="stat-num">15+</span>
+      <span class="stat-num" data-count>15+</span>
       <span class="stat-label">Years DJing</span>
     </div>
     <div class="stat-item stat-item-google" aria-label="Rated 5 out of 5 stars on Google">
@@ -152,30 +159,33 @@
       </span>
     </div>
     <div class="stat-item">
-      <span class="stat-num">100+</span>
+      <span class="stat-num" data-count>100+</span>
       <span class="stat-label">Events</span>
     </div>
   </section>
-  <div class="proof-quote proof-quote-lg">
+  <section class="ds-proof" data-theme="day">
+  <div class="proof-quote proof-quote-lg" data-reveal>
     <p>&ldquo;Our most reliable vendor.&rdquo;</p>
     <cite>McKensey Ryan, bride &middot; DelPiccolo wedding at Moss Denver &middot; Google review</cite>
   </div>
-  <div class="section-inner">
-    <div class="proof-photo">
+  <div class="section-inner ds-proof-photo">
+    <div class="proof-photo frame frame--wide" data-mask data-scrub="zoom">
       <img src="/assets/photos/2023-01-13_moss-denver_delpiccolo_hands-up-dance-floor.webp" srcset="/assets/photos/sizes/2023-01-13_moss-denver_delpiccolo_hands-up-dance-floor-480w.webp 480w, /assets/photos/sizes/2023-01-13_moss-denver_delpiccolo_hands-up-dance-floor-800w.webp 800w, /assets/photos/sizes/2023-01-13_moss-denver_delpiccolo_hands-up-dance-floor-1200w.webp 1200w, /assets/photos/2023-01-13_moss-denver_delpiccolo_hands-up-dance-floor.webp 2000w" sizes="(max-width: 1100px) calc(100vw - 40px), 1020px" alt="Guests with their hands in the air on a packed dance floor at the DelPiccolo wedding at Moss Denver" loading="lazy" decoding="async" />
     </div>
   </div>
+  </section>
 
   <!-- ── WHAT KIND OF NIGHT ──────────────────────── -->
-  <section style="background:var(--surface);border-top:1px solid var(--border);">
+  <section data-theme="golden">
     <div class="section-inner">
-      <h2>From the first song to the last, let's make it feel right.</h2>
-      <div class="services-grid">
+      <h2 data-split>From the first song to the last, let's make it feel right.</h2>
+      <div class="services-grid" data-stagger>
         <a href="/weddings/" class="service-card">
           <img src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-800w.webp 800w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp 1200w" sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 959px) calc(50vw - 50px), 327px" alt="Sunset over the reception tent at the Krawczyk wedding at Boulder Flower Farm" loading="lazy" decoding="async" />
           <div class="service-card-content">
             <h3>Weddings</h3>
             <p>A night that feels like you, from the vows to the last song.</p>
+            <span class="card-arrow" aria-hidden="true"><span class="arw"><span>&rarr;</span><span>&rarr;</span></span></span>
           </div>
         </a>
         <a href="/corporate-events/" class="service-card">
@@ -183,6 +193,7 @@
           <div class="service-card-content">
             <h3>Corporate Events</h3>
             <p>Professional when it needs to be. A celebration when it's time.</p>
+            <span class="card-arrow" aria-hidden="true"><span class="arw"><span>&rarr;</span><span>&rarr;</span></span></span>
           </div>
         </a>
         <a href="/parties/" class="service-card">
@@ -192,6 +203,7 @@
           <div class="service-card-content">
             <h3>Parties and Campus Events</h3>
             <p>Bring the energy of the best night out to your own event.</p>
+            <span class="card-arrow" aria-hidden="true"><span class="arw"><span>&rarr;</span><span>&rarr;</span></span></span>
           </div>
         </a>
       </div>
@@ -199,38 +211,96 @@
   </section>
 
   <!-- ── PERSONAL SERVICE ────────────────────────── -->
-  <section>
+  <section data-theme="day">
     <div class="section-inner text-centered">
-      <h2>Tell me what you're imagining. I'll help you figure out how to make it happen.</h2>
-      <p class="section-sub">Maybe you want a packed dance floor. Maybe you need the ceremony to sound perfect, a dinner playlist that feels like you, or a last-minute change to the plan. We'll talk through the music, sound and setup, and I'll work with your vendors to get my part right.</p>
-      <a href="/contact/" class="btn-primary" data-ga-event="book_a_call_click" data-ga-label="home_personal_service">Check My Date</a>
+      <h2 data-split>Tell me what you're imagining. I'll help you figure out how to make it happen.</h2>
+      <p class="section-sub" data-reveal>Maybe you want a packed dance floor. Maybe you need the ceremony to sound perfect, a dinner playlist that feels like you, or a last-minute change to the plan. We'll talk through the music, sound and setup, and I'll work with your vendors to get my part right.</p>
+      <div data-reveal><a href="/contact/" class="btn-primary" data-ga-event="book_a_call_click" data-ga-label="home_personal_service">Check My Date &rarr;</a></div>
     </div>
   </section>
 
   <!-- ── PROOF IT REALLY HAPPENED ─────────────────── -->
-  <section style="background:var(--surface);border-top:1px solid var(--border);">
+  <section data-theme="golden" class="ds-proof-section">
     <div class="section-inner">
-      <div class="about-image-row">
-        <video controls playsinline preload="none" data-poster="/assets/videos/2026-08-29_boulder-flower-farm_krawczyk_packed-dance-floor_poster.webp" aria-label="Guests packing the dance floor in the tent at Jono and Sloane's wedding at Boulder Flower Farm">
+      <div class="ds-proof-grid">
+        <div class="ds-proof-video" data-scrub="tilt">
+          <video controls playsinline preload="none" data-poster="/assets/videos/2026-08-29_boulder-flower-farm_krawczyk_packed-dance-floor_poster.webp" aria-label="Guests packing the dance floor in the tent at Jono and Sloane's wedding at Boulder Flower Farm">
           <source src="/assets/videos/2026-08-29_boulder-flower-farm_krawczyk_packed-dance-floor.mp4" type="video/mp4" />
         </video>
-        <img src="/assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp" srcset="/assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-480w.webp 480w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-800w.webp 800w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-1200w.webp 1200w, /assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp 2000w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" alt="Ceremony chairs and arbor set up beneath the Flatirons at the Papazian wedding at Chautauqua in Boulder" loading="lazy" decoding="async" />
+        </div>
+        <div class="ds-proof-still frame" data-mask data-parallax="0.06">
+          <img src="/assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp" srcset="/assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-480w.webp 480w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-800w.webp 800w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-1200w.webp 1200w, /assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp 2000w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" alt="Ceremony chairs and arbor set up beneath the Flatirons at the Papazian wedding at Chautauqua in Boulder" loading="lazy" decoding="async" />
+        </div>
       </div>
-      <div class="proof-quote" style="padding:2rem 0 0;">
+      <div class="proof-quote" data-reveal>
         <p>&ldquo;He was super easy to work with ahead of time, worked really well with other vendors, had everything dialed for our event, and played an excellent set!&rdquo;</p>
         <cite>Jono Krawczyk, groom &middot; Boulder Flower Farm wedding &middot; Google review</cite>
       </div>
     </div>
   </section>
 
+
+  <!-- ── OPTIONAL SIGNATURE: THE NIGHT, MOMENT BY MOMENT ──────────
+       A creative option under review (toggle in the local review panel).
+       Copy is quoted from /guides/wedding-music-timeline/. Photos: Jono and
+       Sloane Krawczyk's wedding at Boulder Flower Farm, Aug 29, 2026. -->
+  <section class="ds-story" data-story aria-labelledby="ds-story-title">
+    <a class="ds-skip" href="#first-dance-edit">Skip past the wedding timeline</a>
+    <div class="section-inner ds-story-intro">
+      <h2 id="ds-story-title" data-split>Wedding music, moment by moment</h2>
+      <p class="section-sub" data-reveal>A wedding isn't one long playlist. Guest arrival, the ceremony, cocktail hour, dinner, the big moments and the dance floor each need a different feel.</p>
+    </div>
+    <div class="ds-story-stage-wrap">
+      <div class="ds-story-grid">
+        <div class="ds-story-left">
+          <span class="ds-rail" aria-hidden="true"><i></i></span>
+          <div class="ds-chapters">
+          <article class="ds-chapter" data-tone="day">
+            <span class="ds-chapter-index">01 / 04</span>
+            <h3>The ceremony</h3>
+            <p>Most of the ceremony is spoken, so this is a sound job more than a music job. Your officiant needs a clear mic, your vows need a mic, and any readers need one too.</p>
+            <div class="frame" data-mask><img src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_ceremony-aisle.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_ceremony-aisle-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_ceremony-aisle-800w.webp 800w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_ceremony-aisle.webp 1200w" alt="Ceremony aisle with draped trees and wooden chairs at Boulder Flower Farm" width="1200" height="1600" loading="lazy" decoding="async" sizes="(max-width: 900px) calc(100vw - 40px), 520px" /></div>
+          </article>
+          <article class="ds-chapter" data-tone="golden">
+            <span class="ds-chapter-index">02 / 04</span>
+            <h3>Cocktail hour</h3>
+            <p>Cocktail hour can be upbeat, but people are talking, so think energy without volume.</p>
+            <div class="frame" data-mask><img src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-800w.webp 800w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp 1200w" alt="Sunset over the reception tent at the Krawczyk wedding at Boulder Flower Farm" width="1200" height="900" loading="lazy" decoding="async" sizes="(max-width: 900px) calc(100vw - 40px), 520px" /></div>
+          </article>
+          <article class="ds-chapter" data-tone="candle">
+            <span class="ds-chapter-index">03 / 04</span>
+            <h3>Dinner</h3>
+            <p>Dinner is background music. Keep it at a level where people can talk across the table.</p>
+            <div class="frame" data-mask><img src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent-800w.webp 800w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent-1200w.webp 1200w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent.webp 2000w" alt="Candlelit dinner tables inside the reception tent at Boulder Flower Farm" width="2000" height="1500" loading="lazy" decoding="async" sizes="(max-width: 900px) calc(100vw - 40px), 520px" /></div>
+          </article>
+          <article class="ds-chapter" data-tone="night">
+            <span class="ds-chapter-index">04 / 04</span>
+            <h3>The dance floor</h3>
+            <p>I start with familiar, upbeat songs that work for every generation, so grandparents and kids get on the floor early. Then the energy climbs as the night goes on.</p>
+            <div class="frame" data-mask><img src="/assets/videos/2026-08-29_boulder-flower-farm_krawczyk_packed-dance-floor_poster.webp" alt="Guests packing the dance floor in the tent at Jono and Sloane's wedding at Boulder Flower Farm" width="1280" height="720" loading="lazy" decoding="async" sizes="(max-width: 900px) calc(100vw - 40px), 520px" /></div>
+          </article>
+          </div>
+          <div class="ds-story-cta"><a class="ds-link" href="/guides/wedding-music-timeline/">Read the guide &rarr;</a></div>
+        </div>
+        <div class="ds-stage" aria-hidden="true">
+            <div class="frame"><img src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_ceremony-aisle.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_ceremony-aisle-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_ceremony-aisle-800w.webp 800w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_ceremony-aisle.webp 1200w" alt="Ceremony aisle with draped trees and wooden chairs at Boulder Flower Farm" width="1200" height="1600" loading="lazy" decoding="async" sizes="(max-width: 1240px) 58vw, 700px" /></div>
+            <div class="frame"><img src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-800w.webp 800w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp 1200w" alt="Sunset over the reception tent at the Krawczyk wedding at Boulder Flower Farm" width="1200" height="900" loading="lazy" decoding="async" sizes="(max-width: 1240px) 58vw, 700px" /></div>
+            <div class="frame"><img src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent-800w.webp 800w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent-1200w.webp 1200w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_candlelit-dinner-tent.webp 2000w" alt="Candlelit dinner tables inside the reception tent at Boulder Flower Farm" width="2000" height="1500" loading="lazy" decoding="async" sizes="(max-width: 1240px) 58vw, 700px" /></div>
+            <div class="frame"><img src="/assets/videos/2026-08-29_boulder-flower-farm_krawczyk_packed-dance-floor_poster.webp" alt="Guests packing the dance floor in the tent at Jono and Sloane's wedding at Boulder Flower Farm" width="1280" height="720" loading="lazy" decoding="async" sizes="(max-width: 1240px) 58vw, 700px" /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ── CUSTOM FIRST-DANCE EDIT ──────────────────── -->
-  <section id="first-dance-edit">
+  <section id="first-dance-edit" data-theme="candle">
+    <div class="ds-glow" data-parallax="0.1" aria-hidden="true"></div>
     <div class="section-inner">
       <div class="media-row">
         <div class="media-row-text">
-          <h2>A first dance that becomes a party.</h2>
-          <p class="section-sub">For Luca and McKensey's first dance at Moss Denver, I made a custom edit of their song. It starts slow and intimate, then drops into a full dance mix the moment it ends, and the floor opens up. I can do the same for your first dance, your entrance, or a walk-down song that needs to be just a little longer.</p>
-          <div class="media-player">
+          <h2 data-split>A first dance that becomes a party.</h2>
+          <p class="section-sub" data-reveal>For Luca and McKensey's first dance at Moss Denver, I made a custom edit of their song. It starts slow and intimate, then drops into a full dance mix the moment it ends, and the floor opens up. I can do the same for your first dance, your entrance, or a walk-down song that needs to be just a little longer.</p>
+          <div class="media-player" data-reveal>
             <div class="media-labels">
               <span>Intimate first dance</span>
               <span>Dance floor opens up</span>
@@ -240,7 +310,7 @@
             </audio>
           </div>
         </div>
-        <div class="media-row-media">
+        <div class="media-row-media frame frame--portrait" data-mask data-scrub="drift">
           <img src="/assets/photos/2023-01-13_moss-denver_delpiccolo_couple-bw-dj-behind.webp" srcset="/assets/photos/sizes/2023-01-13_moss-denver_delpiccolo_couple-bw-dj-behind-480w.webp 480w, /assets/photos/sizes/2023-01-13_moss-denver_delpiccolo_couple-bw-dj-behind-800w.webp 800w, /assets/photos/sizes/2023-01-13_moss-denver_delpiccolo_couple-bw-dj-behind-1200w.webp 1200w, /assets/photos/2023-01-13_moss-denver_delpiccolo_couple-bw-dj-behind.webp 2000w" sizes="(max-width: 760px) calc(100vw - 40px), 490px" alt="Black and white photo of the bride and groom with Josh and his speakers behind them at Moss Denver" loading="lazy" decoding="async" />
         </div>
       </div>
@@ -248,27 +318,30 @@
   </section>
 
   <!-- ── WHERE I PLAY ─────────────────────────────── -->
-  <section style="background:var(--surface);border-top:1px solid var(--border);">
+  <section data-theme="candle" class="ds-where">
     <div class="section-inner">
       <div class="media-row">
-        <div class="media-row-media">
+        <div class="media-row-media frame frame--portrait" data-mask data-scrub="drift">
           <img src="/assets/photos/2024-01-17_mexico_holey-wedding_dance-floor-sunset.webp" srcset="/assets/photos/sizes/2024-01-17_mexico_holey-wedding_dance-floor-sunset-480w.webp 480w, /assets/photos/sizes/2024-01-17_mexico_holey-wedding_dance-floor-sunset-800w.webp 800w, /assets/photos/sizes/2024-01-17_mexico_holey-wedding_dance-floor-sunset-1200w.webp 1200w, /assets/photos/2024-01-17_mexico_holey-wedding_dance-floor-sunset.webp 1500w" sizes="(max-width: 760px) calc(100vw - 40px), 490px" style="object-position:center 62%;" alt="Guests dancing on a lit-up dance floor at sunset at a resort wedding in Mexico" loading="lazy" decoding="async" />
         </div>
         <div class="media-row-text">
-          <p class="section-sub" style="margin-bottom:1rem;">Based in Denver. I DJ weddings and events all over Colorado, and I travel for destination weddings.</p>
-          <p class="section-sub" style="margin-bottom:0.5rem;font-size:0.85rem;">Colorado: Denver &middot; Boulder &middot; Aspen &middot; Grand Lake &middot; Lakewood &middot; Longmont</p>
-          <p class="section-sub" style="margin-bottom:1rem;font-size:0.85rem;">Destinations: Italy &middot; Mexico &middot; Iceland &middot; Ibiza &middot; New York &middot; Las Vegas &middot; Colombia &middot; Oregon &middot; Idaho</p>
-          <p class="section-sub" style="margin-bottom:0;font-size:0.95rem;">Planning by venue? See <a href="/venues/mountain-weddings/" style="color:var(--gold);text-decoration:underline;">mountain weddings</a> and <a href="/venues/outdoor-weddings/" style="color:var(--gold);text-decoration:underline;">outdoor and backyard weddings</a>.</p>
+          <p class="section-sub" data-reveal style="margin-bottom:0;">Based in Denver. I DJ weddings and events all over Colorado, and I travel for destination weddings.</p>
+          <ul class="ds-places" data-stagger>
+            <li><span>Colorado:</span><span>Denver &middot; Boulder &middot; Aspen &middot; Grand Lake &middot; Lakewood &middot; Longmont</span></li>
+            <li><span>Destinations:</span><span>Italy &middot; Mexico &middot; Iceland &middot; Ibiza &middot; New York &middot; Las Vegas &middot; Colombia &middot; Oregon &middot; Idaho</span></li>
+          </ul>
+          <p class="section-sub" style="margin:1.5rem 0 0;font-size:0.95rem;">Planning by venue? See <a href="/venues/mountain-weddings/" style="color:var(--gold);text-decoration:underline;">mountain weddings</a> and <a href="/venues/outdoor-weddings/" style="color:var(--gold);text-decoration:underline;">outdoor and backyard weddings</a>.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ── REVIEWS ──────────────────────────────────── -->
-  <section>
+  <section data-theme="night">
+    <div class="ds-glow" data-parallax="0.12" aria-hidden="true"></div>
     <div class="section-inner">
-      <h2>What couples and guests are saying</h2>
-      <div class="reviews-grid">
+      <h2 data-split>What couples and guests are saying</h2>
+      <div class="reviews-grid" data-stagger>
         <div class="review-card">
           <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
           <p class="review-text">"He even helped with a custom edit for our walk down song so that our favorite song was long enough. Worked perfectly. Thanks Josh!!"</p>
@@ -303,53 +376,53 @@
   </section>
 
   <!-- ── STORIES & GUIDES ─────────────────────────── -->
-  <section style="border-top:1px solid var(--border);">
+  <section data-theme="day">
     <div class="section-inner">
-      <h2>Real stories and planning guides</h2>
-      <p class="section-sub">What actually happens at a wedding, and how to plan the music and sound for yours.</p>
-      <div class="cards-grid" style="margin-top:1.5rem;">
+      <h2 data-split>Real stories and planning guides</h2>
+      <p class="section-sub" data-reveal>What actually happens at a wedding, and how to plan the music and sound for yours.</p>
+      <div class="cards-grid" style="margin-top:1.5rem;" data-stagger>
         <a class="card" href="/stories/boulder-flower-farm/">
-          <img class="card-img" src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-800w.webp 800w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp 1200w" sizes="(max-width: 663px) calc(100vw - 40px), (max-width: 700px) calc(50vw - 32px), (max-width: 1027px) calc(50vw - 52px), 324px" alt="Sunset over the reception tent at Boulder Flower Farm" loading="lazy" decoding="async" />
+          <div class="card-img-wrap"><img class="card-img" src="/assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp" srcset="/assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-480w.webp 480w, /assets/photos/sizes/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent-800w.webp 800w, /assets/photos/2026-08-29_boulder-flower-farm_krawczyk_sunset-over-tent.webp 1200w" sizes="(max-width: 663px) calc(100vw - 40px), (max-width: 700px) calc(50vw - 32px), (max-width: 1027px) calc(50vw - 52px), 324px" alt="Sunset over the reception tent at Boulder Flower Farm" loading="lazy" decoding="async" /></div>
           <p class="card-date">Real wedding</p>
           <h3>A ceremony added two weeks out at Boulder Flower Farm</h3>
           <span class="card-more">Read the story &rarr;</span>
         </a>
         <a class="card" href="/guides/choosing-a-wedding-dj/">
-          <img class="card-img" src="/assets/photos/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids.webp" srcset="/assets/photos/sizes/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids-480w.webp 480w, /assets/photos/sizes/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids-800w.webp 800w, /assets/photos/sizes/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids-1200w.webp 1200w, /assets/photos/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids.webp 1500w" sizes="(max-width: 663px) calc(100vw - 40px), (max-width: 700px) calc(50vw - 32px), (max-width: 1027px) calc(50vw - 52px), 324px" alt="Josh with the bride and bridesmaids at a Grand Lake wedding" loading="lazy" decoding="async" />
+          <div class="card-img-wrap"><img class="card-img" src="/assets/photos/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids.webp" srcset="/assets/photos/sizes/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids-480w.webp 480w, /assets/photos/sizes/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids-800w.webp 800w, /assets/photos/sizes/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids-1200w.webp 1200w, /assets/photos/2026-06-20_grand-lake_lindeman_josh-with-bride-and-bridesmaids.webp 1500w" sizes="(max-width: 663px) calc(100vw - 40px), (max-width: 700px) calc(50vw - 32px), (max-width: 1027px) calc(50vw - 52px), 324px" alt="Josh with the bride and bridesmaids at a Grand Lake wedding" loading="lazy" decoding="async" /></div>
           <p class="card-date">Guide</p>
           <h3>5 things to consider when picking a wedding DJ</h3>
           <span class="card-more">Read the guide &rarr;</span>
         </a>
         <a class="card" href="/guides/wedding-music-timeline/">
-          <img class="card-img" src="/assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp" srcset="/assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-480w.webp 480w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-800w.webp 800w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-1200w.webp 1200w, /assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp 2000w" sizes="(max-width: 663px) calc(100vw - 40px), (max-width: 700px) calc(50vw - 32px), (max-width: 1027px) calc(50vw - 52px), 324px" alt="Ceremony chairs beneath the Flatirons at Chautauqua in Boulder" loading="lazy" decoding="async" />
+          <div class="card-img-wrap"><img class="card-img" src="/assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp" srcset="/assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-480w.webp 480w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-800w.webp 800w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-1200w.webp 1200w, /assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp 2000w" sizes="(max-width: 663px) calc(100vw - 40px), (max-width: 700px) calc(50vw - 32px), (max-width: 1027px) calc(50vw - 52px), 324px" alt="Ceremony chairs beneath the Flatirons at Chautauqua in Boulder" loading="lazy" decoding="async" /></div>
           <p class="card-date">Guide</p>
           <h3>Wedding music, moment by moment</h3>
           <span class="card-more">Read the guide &rarr;</span>
         </a>
       </div>
-      <p class="section-sub" style="margin:2rem 0 0;"><a href="/guides/" style="color:var(--gold);text-decoration:underline;">All guides</a> &nbsp;&middot;&nbsp; <a href="/stories/" style="color:var(--gold);text-decoration:underline;">All stories</a> &nbsp;&middot;&nbsp; <a href="/tools/" style="color:var(--gold);text-decoration:underline;">Free planning tools</a> &nbsp;&middot;&nbsp; <a href="/faq/" style="color:var(--gold);text-decoration:underline;">FAQ</a> &nbsp;&middot;&nbsp; <a href="/venues/" style="color:var(--gold);text-decoration:underline;">Venues I've played</a></p>
+      <div class="ds-linkrow"><a class="ds-link" href="/guides/">All guides &rarr;</a><a class="ds-link" href="/stories/">All stories &rarr;</a><a class="ds-link" href="/tools/">Free planning tools &rarr;</a><a class="ds-link" href="/faq/">FAQ &rarr;</a><a class="ds-link" href="/venues/">Venues I've played &rarr;</a></div>
     </div>
   </section>
 
   <!-- ── MEET JOSH ────────────────────────────────── -->
-  <section style="background:var(--surface);border-top:1px solid var(--border);">
+  <section data-theme="golden">
     <div class="section-inner about-inner">
-      <div class="about-image">
+      <div class="about-image" data-mask data-scrub="drift">
         <img src="/assets/photos/2026_nyc_josh-djing-front.webp" srcset="/assets/photos/sizes/2026_nyc_josh-djing-front-480w.webp 480w, /assets/photos/sizes/2026_nyc_josh-djing-front-800w.webp 800w, /assets/photos/sizes/2026_nyc_josh-djing-front-1200w.webp 1200w, /assets/photos/2026_nyc_josh-djing-front.webp 2428w" sizes="(max-width: 760px) calc(100vw - 40px), 440px" alt="Josh Torrison DJing behind the booth in New York City" loading="lazy" decoding="async" />
       </div>
       <div class="about-text">
-        <h2>You always get Josh.</h2>
-        <p>I'm Josh, born and raised in Denver. I played my first paid gig in 2011, a Sweet 16, and never stopped. Since then I've played nightclubs, college parties, school dances, corporate events and more than 100 weddings and events.</p>
-        <p>When you book DenverEventDJ, the person you plan with is the person behind the decks. No roster, no surprise replacement DJ.</p>
-        <a href="/about/" class="btn-primary">More About Me</a>
+        <h2 data-split>You always get Josh.</h2>
+        <p data-reveal>I'm Josh, born and raised in Denver. I played my first paid gig in 2011, a Sweet 16, and never stopped. Since then I've played nightclubs, college parties, school dances, corporate events and more than 100 weddings and events.</p>
+        <p data-reveal>When you book DenverEventDJ, the person you plan with is the person behind the decks. No roster, no surprise replacement DJ.</p>
+        <div data-reveal><a href="/about/" class="btn-primary">More About Me &rarr;</a></div>
       </div>
     </div>
   </section>
 
   <!-- ── CLOSING / FORM ───────────────────────────── -->
-  <section class="contact-section">
+  <section class="contact-section" data-theme="day">
     <div class="section-inner text-centered">
-      <h2>Let's talk about your event.</h2>
+      <h2 data-split>Let's talk about your event.</h2>
       <p class="section-sub">Tell me your date, venue and what you want the night to feel like. I'll help figure out the music and sound plan that fits.</p>
       <div class="booking-inner" style="grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto;">
         <!-- PARTIAL:CONTACT_FORM -->
@@ -443,6 +516,8 @@
       </p>
     </div>
   </section>
+
+</main>
 
   <!-- PARTIAL:FOOTER -->
 <!-- FOOTER --><footer>

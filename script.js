@@ -9,6 +9,19 @@ window.addEventListener('scroll', () => {
   document.querySelector('nav').classList.toggle('scrolled', window.scrollY > 60);
 });
 
+// "Back to top" links point at #top, which is the sticky nav. A sticky
+// element always counts as already in view, so the browser never scrolled
+// and the link did nothing (on every page, before Dec 2026). Scroll to the
+// real top instead. Pages using the design system's smooth scroll handle
+// this first in /assets/js/motion.js and mark the click as handled.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href="#top"]');
+  if (!link || e.defaultPrevented) return;
+  e.preventDefault();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+});
+
 // Mobile nav toggle
 function toggleNav() {
   document.getElementById('navMobile').classList.toggle('open');
@@ -161,11 +174,15 @@ if (autoplayVideos.length && !window.matchMedia('(prefers-reduced-motion: reduce
 
 // Rotating hero text — skipped entirely under reduced motion.
 const rotatingTerms = ['Wedding DJ', 'Event DJ', 'Corporate DJ', 'Party DJ'];
+window.DEDJ_ROTATING_TERMS = rotatingTerms; // shared with /assets/js/motion.js
 let termIndex = 0;
 const rotatingEl = document.querySelector('.rotating-text');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (rotatingEl && !prefersReducedMotion) {
   setInterval(() => {
+    // The design system's "cinematic" hero runs its own mask-roll version
+    // of this rotation (assets/js/motion.js), so step aside for it.
+    if (document.documentElement.classList.contains('hero-cinematic')) return;
     rotatingEl.classList.add('fade');
     setTimeout(() => {
       termIndex = (termIndex + 1) % rotatingTerms.length;

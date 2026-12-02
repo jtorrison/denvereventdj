@@ -32,6 +32,14 @@ PAIRS = [
     ("deep gold text on surface",  "--gold-deep", "--surface",  "normal"),
     ("deep gold text on surface2", "--gold-deep", "--surface2", "normal"),
     ("hero-light eyebrow (small caps) on surface", "--gold-deep", "--surface", "normal"),
+    # Design system (assets/css/system.css): candlelight and night sections
+    ("cream text on umber",        "--cream",       "--umber", "normal"),
+    ("cream text on night",        "--cream",       "--night", "normal"),
+    ("muted cream on umber",       "--cream-muted", "--umber", "normal"),
+    ("muted cream on night",       "--cream-muted", "--night", "normal"),
+    ("gold-lt accent on umber",    "--gold-lt",     "--umber", "normal"),
+    ("gold-lt accent on night",    "--gold-lt",     "--night", "normal"),
+    ("deep gold on bg (day eyebrows)", "--gold-deep", "--bg", "normal"),
 ]
 
 THRESHOLDS = {"normal": 4.5, "large": 3.0}

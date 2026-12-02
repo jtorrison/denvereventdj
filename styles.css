@@ -23,6 +23,12 @@
   --gold-lt:  #d6ae66;  /* hover shade for gold-btn backgrounds */
   --gold-deep: #7d5f28; /* small gold text on --surface/--surface2 (4.5:1+) */
   --max-w:    1100px;
+  /* Design-system tones (assets/css/system.css): candlelight and night
+     sections, with their text colours. Tested in scripts/check_contrast.py. */
+  --umber:       #221a13;
+  --night:       #0f0c0a;
+  --cream:       #f3ece0;
+  --cream-muted: #c9bfae;
 }
 
 html { scroll-behavior: smooth; }
