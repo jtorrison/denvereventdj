@@ -15,7 +15,7 @@
 
    Layers
      1. Immediate, no library: nav states, arrow swaps, rotating word roll,
-        local review panel.
+        rotating-headline pause control.
      2. After window load (+ idle): GSAP 3.15 + ScrollTrigger + Lenis are
         injected, then every scroll pattern is created inside
         gsap.matchMedia() so it reverts cleanly on breakpoint / preference
@@ -32,10 +32,8 @@
   if (!body || !body.classList.contains('ds')) return;
 
   const VER = '20261201';
-  const params = new URLSearchParams(location.search);
   const reduce = () => html.classList.contains('force-reduce') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = () => matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
-  const smoothOff = params.get('smooth') === 'off';
 
   const DUR = { instant: .15, fast: .3, base: .6, slow: .9, slower: 1.2, cinematic: 1.6 };
   const EASE = { out: 'power3.out', expo: 'expo.out', inOut: 'power2.inOut', std: 'power1.inOut' };
@@ -84,24 +82,37 @@
     update();
   }
 
-  /* ── Layer 1c: rotating hero word (cinematic variant = vertical mask roll) ─ */
+  /* ── Layer 1c: rotating hero word (cinematic = vertical mask roll) ─────
+     WCAG 2.2.2: the rotation runs longer than 5 s, so it gets a visible
+     Pause/Play control; it also holds while the headline is hovered or
+     focused and while the tab is hidden. A pause is remembered for the visit. */
   const rot = document.querySelector('.ds .rotating-text');
   if (rot && html.classList.contains('hero-cinematic') && !reduce() && rot.animate) {
     const terms = window.DEDJ_ROTATING_TERMS || ['Wedding DJ', 'Event DJ', 'Corporate DJ', 'Party DJ'];
-    let i = 0;
-    const ease = 'cubic-bezier(.65,0,.35,1)';
-    setTimeout(function tick() {
-      rot.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-105%)' }], { duration: 420, easing: ease, fill: 'forwards' })
+    const hero = rot.closest('.hero'); const h1 = rot.closest('h1');
+    let i = 0, timer = 0, busy = false, hover = false;
+    let userPaused = false; try { userPaused = sessionStorage.getItem('dsRotPaused') === '1'; } catch (e) {}
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'rot-toggle';
+    const ICONS = { pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>', play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z" fill="currentColor"/></svg>' };
+    const render = () => { btn.innerHTML = (userPaused ? ICONS.play : ICONS.pause) + `<span class="rot-label">${userPaused ? 'Play' : 'Pause'}</span>`; btn.setAttribute('aria-label', userPaused ? 'Play rotating headline' : 'Pause rotating headline'); btn.setAttribute('aria-pressed', String(userPaused)); };
+    const held = () => userPaused || hover || document.hidden;
+    const schedule = () => { clearTimeout(timer); if (!held()) timer = setTimeout(tick, 2800); };
+    function tick() {
+      if (held() || busy) return; busy = true;
+      rot.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-105%)' }], { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' })
         .finished.then(() => {
           i = (i + 1) % terms.length; rot.textContent = terms[i];
           return rot.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).finished;
-        }).then(() => setTimeout(tick, 2800 - 940)).catch(() => {});
-    }, 2800);
-  }
-
-  /* ── Layer 1d: local review panel (localhost only; never on the live site) ─ */
-  if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) || params.has('review')) {
-    const s = document.createElement('script'); s.src = `/assets/js/review-panel.js?v=${VER}`; s.defer = true; document.head.appendChild(s);
+        }).catch(() => {}).then(() => { busy = false; schedule(); });
+    }
+    btn.addEventListener('click', () => { userPaused = !userPaused; try { sessionStorage.setItem('dsRotPaused', userPaused ? '1' : '0'); } catch (e) {} render(); schedule(); });
+    if (h1) {
+      ['mouseenter', 'focusin'].forEach((ev) => h1.addEventListener(ev, () => { hover = true; clearTimeout(timer); }));
+      ['mouseleave', 'focusout'].forEach((ev) => h1.addEventListener(ev, () => { hover = false; schedule(); }));
+    }
+    document.addEventListener('visibilitychange', schedule);
+    render(); (hero || document.body).appendChild(btn); schedule();
   }
 
   /* ── Layer 2: load GSAP stack after the page has loaded ───────────────── */
@@ -110,7 +121,7 @@
   const start = () => {
     loadScript(`/assets/js/vendor/gsap.min.js?v=${VER}`)
       .then(() => loadScript(`/assets/js/vendor/ScrollTrigger.min.js?v=${VER}`))
-      .then(() => (finePointer() && !smoothOff ? loadScript(`/assets/js/vendor/lenis.min.js?v=${VER}`) : null))
+      .then(() => (finePointer() ? loadScript(`/assets/js/vendor/lenis.min.js?v=${VER}`) : null))
       .then(init)
       .catch(() => { /* libraries unavailable: page stays fully static and readable */ });
   };
@@ -165,7 +176,7 @@
 
     /* ── Smooth scroll: desktop fine pointer only (touch stays native) ── */
     mm.add('(min-width: 900px) and (hover: hover) and (pointer: fine)', () => {
-      if (!window.Lenis || smoothOff) return;
+      if (!window.Lenis) return;
       lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true, syncTouch: false, wheelMultiplier: 1, anchors: { offset: -96 } });
       lenis.on('scroll', ScrollTrigger.update);
       const tick = (t) => lenis.raf(t * 1000);

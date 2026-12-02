@@ -1,5 +1,12 @@
 # Homepage prototype: how to review it
 
+> **Status, 2 Dec 2026: approved by Josh and launched.** Final changes before launch:
+> cinematic hero shipped (with a Pause/Play control for the rotating word); the review
+> panel and its URL switches were removed; the story section is now permanent and sits
+> right after the services cards; a custom audio player (lazy-loaded, seekable, chapter
+> jump to the drop at 1:39); a compact four-column footer on every page. Sections 1–2 below
+> describe the review stage and no longer apply.
+
 Branch: `motion-redesign` (local only, not pushed, not deployed). Backup of the live
 site: tag `backup/pre-motion-2026-12-01` (= `origin/main`, what's live today).
 
