@@ -7,3 +7,6 @@ exclude:
   - HANDOFF.md
   - scripts
   - partials
+  - MOTION_SYSTEM.md
+  - DESIGN_PLAN.md
+  - PROTOTYPE_REVIEW.md

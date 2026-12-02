@@ -9,6 +9,19 @@ window.addEventListener('scroll', () => {
   document.querySelector('nav').classList.toggle('scrolled', window.scrollY > 60);
 });
 
+// "Back to top" links point at #top, which is the sticky nav. A sticky
+// element always counts as already in view, so the browser never scrolled
+// and the link did nothing (on every page, before Dec 2026). Scroll to the
+// real top instead. Pages using the design system's smooth scroll handle
+// this first in /assets/js/motion.js and mark the click as handled.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href="#top"]');
+  if (!link || e.defaultPrevented) return;
+  e.preventDefault();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+});
+
 // Mobile nav toggle
 function toggleNav() {
   document.getElementById('navMobile').classList.toggle('open');
@@ -161,11 +174,15 @@ if (autoplayVideos.length && !window.matchMedia('(prefers-reduced-motion: reduce
 
 // Rotating hero text — skipped entirely under reduced motion.
 const rotatingTerms = ['Wedding DJ', 'Event DJ', 'Corporate DJ', 'Party DJ'];
+window.DEDJ_ROTATING_TERMS = rotatingTerms; // shared with /assets/js/motion.js
 let termIndex = 0;
 const rotatingEl = document.querySelector('.rotating-text');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (rotatingEl && !prefersReducedMotion) {
   setInterval(() => {
+    // The design system's "cinematic" hero runs its own mask-roll version
+    // of this rotation (assets/js/motion.js), so step aside for it.
+    if (document.documentElement.classList.contains('hero-cinematic')) return;
     rotatingEl.classList.add('fade');
     setTimeout(() => {
       termIndex = (termIndex + 1) % rotatingTerms.length;
@@ -174,3 +191,38 @@ if (rotatingEl && !prefersReducedMotion) {
     }, 500);
   }, 2800);
 }
+
+// Deferred font faces. Only the faces the first screen needs (Inter 300/400,
+// Cormorant 300 + 300 italic) are declared in styles.css. These four are used
+// further down the page, so they load right after the page's load event and
+// stop competing with the hero photo for bandwidth on slow phones. Until they
+// arrive, text uses the nearest loaded weight of the same family.
+(() => {
+  if (!('fonts' in document) || typeof FontFace !== 'function') return;
+  const faces = [
+    ['Inter', '500', 'normal', 'inter-latin-500-normal'],
+    ['Cormorant Garamond', '400', 'normal', 'cormorant-garamond-latin-400-normal'],
+    ['Cormorant Garamond', '400', 'italic', 'cormorant-garamond-latin-400-italic'],
+    ['Cormorant Garamond', '600', 'normal', 'cormorant-garamond-latin-600-normal'],
+  ];
+  const loadFaces = () => faces.forEach(([family, weight, style, file]) => {
+    const face = new FontFace(family, `url(/assets/fonts/${file}.woff2) format("woff2")`, { weight, style, display: 'swap' });
+    face.load().then((f) => document.fonts.add(f)).catch(() => {});
+  });
+  if (document.readyState === 'complete') loadFaces();
+  else window.addEventListener('load', loadFaces, { once: true });
+})();
+
+// Below-the-fold video posters: a <video poster> downloads immediately even
+// with preload="none", so on the homepage the posters live in data-poster and
+// are set shortly before the video scrolls into view.
+(() => {
+  const vids = document.querySelectorAll('video[data-poster]');
+  if (!vids.length) return;
+  const setPoster = (v) => { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); };
+  if (!('IntersectionObserver' in window)) { vids.forEach(setPoster); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { setPoster(e.target); io.unobserve(e.target); } });
+  }, { rootMargin: '800px 0px' });
+  vids.forEach((v) => io.observe(v));
+})();

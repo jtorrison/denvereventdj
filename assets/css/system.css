@@ -1,0 +1,484 @@
+/* ==========================================================================
+   Denver Event DJ — Design & Motion System (v0.2, homepage prototype)
+   --------------------------------------------------------------------------
+   Opt-in: a page adopts the system with <body class="ds"> plus this file and
+   /assets/js/motion.js. Every rule is scoped under .ds so pages that haven't
+   adopted it are untouched. Spec: MOTION_SYSTEM.md / DESIGN_PLAN.md.
+
+   Progressive enhancement contract
+   - Content is fully visible with no JS. Pre-animation states only apply
+     under html.motion-ready (set by motion.js once GSAP is running) or, for
+     the hero intro, under html.motion (set by the inline <head> script,
+     only when prefers-reduced-motion is not "reduce").
+   - The LCP image is never hidden, masked or faded. It only scales.
+   ========================================================================== */
+
+/* ── 1. Tokens ──────────────────────────────────────────────────────────── */
+.ds {
+  --max-w: 1240px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --section-y: clamp(4.5rem, 9vw, 7.75rem);
+
+  /* type scale (fluid) */
+  --fs-display: clamp(3.1rem, min(1.1rem + 7.4vw, 12.5vh), 7.75rem);
+  --fs-h2: clamp(2.3rem, 1.25rem + 3.7vw, 4.6rem);
+  --fs-h3: clamp(1.45rem, 1.1rem + 1vw, 2rem);
+  --fs-lead: clamp(1.05rem, 0.98rem + 0.35vw, 1.3rem);
+  --fs-body: 1.0625rem;
+  --fs-label: 0.72rem;
+
+  /* motion tokens (mirrors motion.js DUR/EASE) */
+  --dur-instant: .15s; --dur-fast: .3s; --dur-base: .6s;
+  --dur-slow: .9s; --dur-slower: 1.2s; --dur-cinematic: 1.6s;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-standard: cubic-bezier(.4, 0, .2, 1);
+  --rise: 28px;
+
+  /* default theme = day */
+  --t-bg: var(--bg); --t-ink: var(--text); --t-muted: var(--muted);
+  --t-accent: var(--gold); --t-line: var(--border);
+  font-size: var(--fs-body);
+}
+
+/* Section themes: the homepage moves day -> golden -> candle -> night.
+   Static backgrounds work everywhere; on desktop motion.js additionally
+   cross-fades the page background between them as you scroll. */
+.ds [data-theme] { background: var(--t-bg); color: var(--t-ink); }
+.ds [data-theme="day"]    { --t-bg: var(--bg);      --t-ink: var(--text);  --t-muted: var(--muted);       --t-accent: var(--gold);      --t-line: var(--border); }
+.ds [data-theme="golden"] { --t-bg: var(--surface); --t-ink: var(--text);  --t-muted: var(--muted);       --t-accent: var(--gold-deep); --t-line: var(--border); }
+.ds [data-theme="candle"] { --t-bg: var(--umber);   --t-ink: var(--cream); --t-muted: var(--cream-muted); --t-accent: var(--gold-lt);   --t-line: rgba(243,236,224,.14); color-scheme: dark; }
+.ds [data-theme="night"]  { --t-bg: var(--night);   --t-ink: var(--cream); --t-muted: var(--cream-muted); --t-accent: var(--gold-lt);   --t-line: rgba(243,236,224,.12); color-scheme: dark; }
+
+html.theme-scroll .ds main [data-theme] { background: transparent; transition: color var(--dur-slow) var(--ease-in-out); }
+html.theme-scroll body.ds { transition: none; }
+
+/* Film grain on dark sections: one tiny SVG, painted once. Layered under content. */
+.ds [data-theme="candle"], .ds [data-theme="night"] { position: relative; isolation: isolate; }
+.ds [data-theme="candle"]::after, .ds [data-theme="night"]::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Warm "uplight" glow behind dark sections (parallaxed by motion.js on desktop). */
+.ds .ds-glow {
+  position: absolute; z-index: -1; pointer-events: none; width: min(70vw, 900px); aspect-ratio: 1;
+  border-radius: 50%; left: 50%; top: 10%; translate: -50% 0;
+  background: radial-gradient(closest-side, rgba(214,174,102,.13), rgba(214,174,102,0));
+}
+
+/* ── 2. Layout & rhythm ─────────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+html.lenis, html.lenis body { height: auto; scroll-behavior: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+
+.ds .section-inner { padding-left: var(--gutter); padding-right: var(--gutter); }
+.ds main > section:not(.hero):not(.stats):not(.ds-story) { padding: var(--section-y) 0; }
+.ds .section-inner.text-centered { max-width: 760px; }
+
+/* ── 3. Typography ──────────────────────────────────────────────────────── */
+.ds h2 {
+  font-size: var(--fs-h2); font-weight: 300; line-height: 1.02; letter-spacing: -0.012em;
+  color: var(--t-ink); max-width: 17ch; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); text-wrap: balance;
+}
+.ds .text-centered h2 { margin-left: auto; margin-right: auto; }
+/* Gold hairline above each section heading: the system's signature mark. */
+.ds main h2::before {
+  content: ""; display: block; width: 44px; height: 1px; background: var(--t-accent);
+  margin-bottom: clamp(1.25rem, 2.2vw, 1.75rem); transform-origin: left center;
+  transition: transform var(--dur-slower) var(--ease-out-expo);
+}
+.ds .text-centered h2::before { margin-left: auto; margin-right: auto; transform-origin: center; }
+.ds h3 { font-weight: 400; }
+.ds .section-sub { font-size: var(--fs-lead); line-height: 1.65; color: var(--t-muted); max-width: 58ch; }
+.ds .text-centered .section-sub { max-width: 52ch; }
+
+/* split-word reveal scaffolding (motion.js wraps words; text stays one string for AT) */
+.ds .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.ds .w > span { display: inline-block; will-change: auto; }
+
+/* ── 4. Navigation ──────────────────────────────────────────────────────── */
+.ds nav {
+  background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+  transition: transform var(--dur-base) var(--ease-in-out), padding var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+.ds nav .nav-logo { transition: transform var(--dur-fast) var(--ease-standard); transform-origin: left center; }
+.ds nav.is-scrolled { padding-top: .7rem; padding-bottom: .7rem; box-shadow: 0 1px 0 var(--border), 0 10px 30px -18px rgba(26,21,18,.35); }
+.ds nav.is-scrolled .nav-logo { transform: scale(.88); }
+.ds nav.is-hidden { transform: translateY(-100%); }
+.ds .nav-links a:not(.btn-nav) { position: relative; padding: .25rem 0; }
+.ds .nav-links a:not(.btn-nav)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: right center; transition: transform var(--dur-base) var(--ease-out-expo);
+}
+.ds .nav-links a:not(.btn-nav):hover::after, .ds .nav-links a:not(.btn-nav):focus-visible::after { transform: scaleX(1); transform-origin: left center; }
+
+/* Mobile menu: links cascade in when it opens (CSS only, no JS dependency). */
+.ds .nav-mobile.open { padding-top: 2rem; padding-bottom: 2.25rem; gap: 1.1rem; }
+.ds .nav-mobile a:not(.btn-nav) { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; letter-spacing: 0; text-transform: none; color: var(--text); line-height: 1.1; }
+html.motion .ds .nav-mobile.open a { animation: dsNavIn var(--dur-base) var(--ease-out) both; }
+.ds .nav-mobile.open a:nth-child(2) { animation-delay: .04s; } .ds .nav-mobile.open a:nth-child(3) { animation-delay: .08s; }
+.ds .nav-mobile.open a:nth-child(4) { animation-delay: .12s; } .ds .nav-mobile.open a:nth-child(5) { animation-delay: .16s; }
+.ds .nav-mobile.open a:nth-child(6) { animation-delay: .2s; }  .ds .nav-mobile.open a:nth-child(7) { animation-delay: .24s; }
+@keyframes dsNavIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ── 5. Buttons & arrows ────────────────────────────────────────────────── */
+.ds .btn-primary, .ds .btn-ghost, .ds .btn-nav, .ds .sticky-cta-date {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: .65em;
+  letter-spacing: .1em; font-weight: 500;
+  transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), transform var(--dur-instant) var(--ease-standard);
+}
+.ds .btn-primary { min-height: 52px; padding: .95rem 2rem; }
+.ds .btn-primary.btn-full { display: flex; width: 100%; }
+/* Fill wipe: a deeper gold sweeps in from the left, exits to the right. */
+.ds .btn-primary::before, .ds .btn-nav::before, .ds .sticky-cta-date::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gold-lt);
+  transform: scaleX(0); transform-origin: right center; transition: transform var(--dur-base) var(--ease-out-expo);
+}
+.ds .btn-primary:hover, .ds .btn-nav:hover { background: var(--gold-btn) !important; }
+.ds .btn-primary:hover::before, .ds .btn-primary:focus-visible::before,
+.ds .btn-nav:hover::before, .ds .btn-nav:focus-visible::before,
+.ds .sticky-cta-date:hover::before { transform: scaleX(1); transform-origin: left center; }
+.ds .btn-ghost::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+.ds .btn-ghost:hover::before { opacity: .07; }
+.ds .btn-primary:active, .ds .btn-ghost:active, .ds .btn-nav:active { transform: scale(.98); }
+.ds a:focus-visible, .ds button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* Arrow swap: motion.js wraps a trailing "→" as .arw (two glyphs, one visible). */
+.ds .arw { position: relative; display: inline-block; overflow: hidden; width: 1em; height: 1.15em; line-height: 1.15em; vertical-align: -0.12em; }
+.ds .arw > span { position: absolute; left: 0; top: 0; transition: transform var(--dur-base) var(--ease-out-expo); }
+.ds .arw > span + span { transform: translateX(-110%); }
+.ds a:hover .arw > span:first-child, .ds a:focus-visible .arw > span:first-child,
+.ds button:hover .arw > span:first-child { transform: translateX(110%); }
+.ds a:hover .arw > span + span, .ds a:focus-visible .arw > span + span,
+.ds button:hover .arw > span + span { transform: translateX(0); transition-delay: .04s; }
+
+/* Text links: underline draws from left on hover. */
+.ds .ds-link, .ds .card-more, .ds .google-reviews-link a { border-bottom: 0; background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat; transition: background-size var(--dur-base) var(--ease-out-expo), color var(--dur-fast); padding-bottom: 3px; }
+.ds .ds-link:hover, .ds .card:hover .card-more, .ds .google-reviews-link a:hover { background-size: 100% 1px; }
+.ds .google-reviews-link a { background-size: 100% 1px; background-image: linear-gradient(var(--t-line), var(--t-line)); }
+.ds .google-reviews-link a:hover { background-image: linear-gradient(var(--t-accent), var(--t-accent)); color: var(--t-accent); }
+
+/* ── 6. Hero ────────────────────────────────────────────────────────────── */
+/* The hero fills the first screen *below* the phone bar + nav (≈125px desktop,
+   ≈70px phones), so the CTAs and the headline pause control are always visible
+   on load. Fixed values, not JS, so there is no layout shift. */
+.ds .hero { min-height: max(560px, calc(100svh - 125px)); align-items: flex-end; }
+@media (max-width: 900px) { .ds .hero { min-height: max(520px, calc(100svh - 70px)); } }
+.ds .hero-overlay {
+  background:
+    linear-gradient(180deg, rgba(12,11,10,.55) 0%, rgba(12,11,10,0) 28%),
+    linear-gradient(100deg, rgba(12,11,10,.9) 0%, rgba(12,11,10,.72) 42%, rgba(12,11,10,.38) 100%);
+}
+.ds .hero-content { padding-top: clamp(4.5rem, 11vh, 8rem); padding-bottom: clamp(3.5rem, 10vh, 6.5rem); }
+.ds .hero h1 { font-size: var(--fs-display); line-height: .95; letter-spacing: -0.018em; margin-bottom: clamp(1.5rem, 3vh, 2.25rem); }
+.ds .hero h1 .line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.ds .hero h1 .line > span, .ds .hero h1 .line > em { display: inline-block; }
+.ds .hero-sub { font-size: var(--fs-lead); max-width: 34ch; }
+.ds .hero-sub-wide { max-width: 42ch; color: #fdfaf6; }
+.ds .hero-scrim-deep { position: absolute; inset: 0; background: #0c0b0a; opacity: 0; pointer-events: none; z-index: 1; }
+
+/* Hero variant A: "classic" = the current live behaviour (kept for comparison). */
+html.hero-classic .ds .hero-content { animation: fadeUp 0.5s ease both; }
+
+/* Hero variant B: "cinematic" = CSS-only intro (runs before any JS loads). */
+html.hero-cinematic .ds .hero-content { animation: none; }
+html.hero-cinematic .ds .hero:hover .hero-bg { transform: scale(1.03); }  /* hover zoom off: scroll drift replaces it */
+html.motion.hero-cinematic .ds .hero-bg img { animation: dsSettle var(--dur-cinematic) var(--ease-out) both; }
+html.motion.hero-cinematic .ds .hero h1 .line > * { animation: dsLineUp 1.1s var(--ease-out-expo) both; }
+html.motion.hero-cinematic .ds .hero h1 .line:nth-child(2) > * { animation-delay: .12s; }
+html.motion.hero-cinematic .ds .hero-sub,
+html.motion.hero-cinematic .ds .hero-actions { animation: dsFadeUp var(--dur-slow) var(--ease-out) both; animation-delay: .45s; }
+html.motion.hero-cinematic .ds .hero-sub + .hero-sub { animation-delay: .55s; }
+html.motion.hero-cinematic .ds .hero-actions { animation-delay: .68s; }
+@keyframes dsSettle { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes dsLineUp { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes dsFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* Rotating word: mask roll in cinematic (motion.js), fade in classic (script.js). */
+html.hero-cinematic .ds .hero h1 em.rotating-text { transition: none; }
+
+/* Scroll cue: one hairline that draws once. */
+.ds .hero-cue { position: absolute; z-index: 10; left: 50%; bottom: 1.5rem; width: 1px; height: 56px; background: rgba(253,250,246,.35); transform-origin: top; }
+html.motion .ds .hero-cue { animation: dsCue 1.4s var(--ease-out-expo) 1s both; }
+@keyframes dsCue { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ── 7. Proof strip: stats + quote + wide photo ─────────────────────────── */
+.ds .stats { background: var(--bg); border-bottom: 1px solid var(--border); padding: clamp(1.5rem, 3vw, 2.5rem) 0; }
+.ds .stat-item { padding: .5rem 1rem; gap: .45rem; justify-content: center; }
+.ds .stat-num { font-weight: 300; color: var(--text); font-size: clamp(2.4rem, 1.6rem + 2.6vw, 3.75rem); font-variant-numeric: lining-nums tabular-nums; }
+.ds .stat-label, .ds .stat-google-label { font-size: var(--fs-label); letter-spacing: .16em; }
+.ds .stat-stars { font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem); color: var(--gold-btn); }
+
+.ds .proof-quote-lg { max-width: 980px; padding: clamp(4rem, 9vw, 7.5rem) var(--gutter) clamp(2.5rem, 5vw, 4rem); position: relative; }
+.ds .proof-quote-lg p { font-weight: 300; font-size: clamp(2.6rem, 1.4rem + 5vw, 6rem); line-height: 1; letter-spacing: -0.015em; }
+.ds .proof-quote-lg cite, .ds .proof-quote cite { font-size: var(--fs-label); letter-spacing: .16em; color: var(--t-accent); }
+.ds .proof-quote-lg::before {
+  content: "\201C"; display: block; font-family: 'Cormorant Garamond', serif; font-size: clamp(5rem, 10vw, 9rem);
+  line-height: .6; color: var(--gold-btn); opacity: .55; margin-bottom: .1em;
+}
+.ds .ds-proof-photo { padding-bottom: var(--section-y); }
+
+/* ── 8. Frames, masks, scrubbed media ───────────────────────────────────── */
+.ds .frame { position: relative; overflow: hidden; display: block; }
+.ds .frame > img, .ds .frame > video, .ds .frame > picture, .ds .frame > picture > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ds .frame--wide { aspect-ratio: 21 / 9; }
+.ds .frame--16x9 { aspect-ratio: 16 / 9; }
+.ds .frame--portrait { aspect-ratio: 4 / 5; }
+.ds .frame img { border-radius: 0 !important; }
+.ds [data-scrub] > img, .ds [data-scrub] > picture { will-change: auto; }
+.ds [data-scrub="drift"] > img { height: 116%; margin-top: -8%; }
+.ds [data-scrub="zoom"] > img { transform-origin: 50% 50%; }
+
+/* Pre-reveal states: only once motion.js is running, and never for elements
+   that were already on screen (motion.js marks those .is-in immediately). */
+html.motion-ready .ds [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(var(--rise)); }
+html.motion-ready .ds [data-stagger]:not(.is-in) > * { opacity: 0; transform: translateY(var(--rise)); }
+html.motion-ready .ds [data-mask]:not(.is-in) { clip-path: inset(100% 0 0 0); }
+html.motion-ready .ds h2[data-split]:not(.is-in)::before { transform: scaleX(0); }
+html.motion-ready .ds h2[data-split]:not(.is-in) .w > span { transform: translateY(105%); }
+
+/* ── 9. Service cards ───────────────────────────────────────────────────── */
+.ds .services-grid { grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 1.75rem); margin-top: clamp(2.5rem, 5vw, 4rem); align-items: start; }
+.ds .service-card { aspect-ratio: 4 / 5; border-radius: 0; transition: none; }
+.ds .service-card:hover, .ds .service-card:focus-visible { transform: none; box-shadow: none; }
+.ds .services-grid > .service-card:nth-child(2) { margin-top: clamp(0rem, 6vw, 4.5rem); }
+.ds .service-card img, .ds .service-card video { transition: transform var(--dur-slower) var(--ease-out); }
+.ds .service-card:hover img, .ds .service-card:hover video, .ds .service-card:focus-visible img, .ds .service-card:focus-visible video { transform: scale(1.045); }
+.ds .service-card::before { background: linear-gradient(180deg, rgba(12,11,10,0) 35%, rgba(12,11,10,.85) 100%); transition: opacity var(--dur-base) var(--ease-standard); }
+.ds .service-card::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold-btn);
+  transform: scaleX(0); transform-origin: left; transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+.ds .service-card:hover::after, .ds .service-card:focus-visible::after { transform: scaleX(1); }
+.ds .service-card-content { padding: clamp(1.25rem, 2.4vw, 2rem); transition: transform var(--dur-base) var(--ease-out); }
+.ds .service-card:hover .service-card-content, .ds .service-card:focus-visible .service-card-content { transform: translateY(-6px); }
+.ds .service-card-content { padding-right: 3.5rem; }
+.ds .service-card h3 { font-weight: 400; font-size: var(--fs-h3); }
+.ds .service-card .card-arrow { position: absolute; right: clamp(1.25rem, 2.4vw, 2rem); bottom: clamp(1.25rem, 2.4vw, 2rem); font-size: 1.15rem; color: var(--gold-lt); }
+.ds .service-card:hover .arw > span:first-child, .ds .service-card:focus-visible .arw > span:first-child { transform: translateX(110%); }
+.ds .service-card:hover .arw > span + span, .ds .service-card:focus-visible .arw > span + span { transform: translateX(0); transition-delay: .04s; }
+.ds .service-card p { opacity: .85; transition: opacity var(--dur-fast); max-width: 30ch; }
+.ds .service-card:hover p { opacity: 1; }
+@media (hover: none) { .ds .service-card:active::before { opacity: .85; } }
+
+/* ── 10. Proof section: video + photo composition ───────────────────────── */
+.ds .ds-proof-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(1rem, 2vw, 1.5rem); align-items: start; perspective: 1400px; }
+.ds .ds-proof-grid .ds-proof-video { grid-column: 1 / span 8; }
+.ds .ds-proof-grid .ds-proof-video video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #0c0b0a; }
+.ds .ds-proof-grid .ds-proof-still { grid-column: 9 / span 4; margin-top: clamp(3rem, 9vw, 8rem); }
+.ds .ds-proof-grid .ds-proof-still img { aspect-ratio: 4 / 5; }
+.ds .proof-quote:not(.proof-quote-lg) { max-width: 760px; padding: clamp(2.5rem, 5vw, 4rem) 0 0; }
+.ds .proof-quote:not(.proof-quote-lg) p { font-weight: 300; font-size: clamp(1.6rem, 1.1rem + 1.7vw, 2.4rem); line-height: 1.22; color: var(--t-ink); }
+
+/* ── 11. Signature story (optional, toggle in the review panel) ─────────── */
+html.story-off .ds .ds-story { display: none; }
+.ds .ds-story { padding: 0; color: var(--t-ink); background: var(--bg); }
+.ds .ds-story-intro { padding: var(--section-y) 0 clamp(2rem, 4vw, 3rem); }
+.ds .ds-story-stage-wrap { position: relative; }
+.ds .ds-story-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 5rem); max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter) var(--section-y); }
+.ds .ds-chapter { margin-bottom: clamp(3rem, 6vw, 5rem); }
+.ds .ds-chapter-index { font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; color: var(--t-accent); margin-bottom: .9rem; display: block; }
+.ds .ds-chapter h3 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); line-height: 1.02; margin-bottom: 1rem; color: var(--t-ink); }
+.ds .ds-chapter p { color: var(--t-muted); font-size: var(--fs-lead); line-height: 1.6; max-width: 38ch; }
+.ds .ds-chapter .frame { margin-top: 1.5rem; aspect-ratio: 4 / 5; }
+.ds .ds-stage { display: none; }
+.ds .ds-story-cta { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; margin-top: 2rem; }
+.ds .ds-skip { position: absolute; left: var(--gutter); top: .5rem; z-index: 5; }
+.ds .ds-skip:not(:focus) { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; white-space: nowrap; }
+
+/* Desktop + motion: pinned stage (built by motion.js). Without motion it
+   stays the readable stacked layout above. */
+html.story-pinned .ds .ds-story-grid { min-height: 100vh; align-items: center; padding-bottom: 0; }
+html.story-pinned .ds .ds-chapters { position: relative; height: min(62vh, 560px); }
+html.story-pinned .ds .ds-chapter { position: absolute; inset: auto 0 0 0; top: 50%; translate: 0 -50%; margin: 0; }
+html.story-pinned .ds .ds-chapter .frame { display: none; }
+html.story-pinned .ds .ds-chapter:not(:first-child) { opacity: 0; }
+html.story-pinned .ds .ds-stage { display: block; position: relative; height: min(78vh, 760px); overflow: hidden; }
+html.story-pinned .ds .ds-stage .frame { position: absolute; inset: 0; }
+html.story-pinned .ds .ds-stage .frame:not(:first-child) { clip-path: inset(100% 0 0 0); }
+.ds .ds-rail { display: none; }
+html.story-pinned .ds .ds-rail { display: block; position: absolute; left: 0; top: 50%; translate: 0 -50%; height: 220px; width: 1px; background: var(--t-line); }
+html.story-pinned .ds .ds-rail i { position: absolute; inset: 0; background: var(--t-accent); transform: scaleY(0); transform-origin: top; }
+html.story-pinned .ds .ds-story-left { display: flex; flex-direction: column; justify-content: center; position: relative; padding-left: 2rem; }
+
+/* ── 12. Media rows (first dance, where I play) ─────────────────────────── */
+.ds .media-row { grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 6vw, 6rem); }
+.ds .media-row .media-row-media img, .ds .media-row .media-row-media video { border-radius: 0; aspect-ratio: 4 / 5; }
+.ds [data-theme="candle"] .media-player, .ds [data-theme="night"] .media-player {
+  background: rgba(243,236,224,.04); border: 1px solid var(--t-line); color: var(--t-ink);
+}
+.ds .media-player .media-labels { color: var(--t-accent); letter-spacing: .14em; font-size: var(--fs-label); }
+.ds [data-theme] .section-sub a { color: var(--t-accent) !important; text-underline-offset: 3px; }
+.ds .ds-places { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--t-line); }
+.ds .ds-places li { padding: 1rem 0; border-bottom: 1px solid var(--t-line); display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; font-size: .95rem; color: var(--t-ink); }
+.ds .ds-places li > span:first-child { font-size: var(--fs-label); letter-spacing: .16em; text-transform: uppercase; color: var(--t-accent); padding-top: .2rem; }
+
+/* ── 13. Reviews ────────────────────────────────────────────────────────── */
+.ds .reviews-grid { grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--t-line); }
+.ds .review-card { background: transparent; border: 0; border-right: 1px solid var(--t-line); padding: clamp(2rem, 3.5vw, 3rem) clamp(1.25rem, 2.5vw, 2.5rem) 0; }
+.ds .review-card:first-child { padding-left: 0; } .ds .review-card:last-child { border-right: 0; padding-right: 0; }
+.ds .review-stars { color: var(--gold-btn); }
+.ds .review-text { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; font-size: clamp(1.35rem, 1.1rem + .8vw, 1.75rem); line-height: 1.3; color: var(--t-ink); }
+.ds .review-author { color: var(--t-accent); font-size: var(--fs-label); letter-spacing: .14em; }
+.ds .google-reviews-link a { color: var(--t-ink); }
+
+/* ── 14. Story & guide cards ────────────────────────────────────────────── */
+.ds .cards-grid { gap: clamp(1.25rem, 2.5vw, 2.25rem); }
+.ds .card { background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+.ds .card .card-img-wrap { overflow: hidden; aspect-ratio: 4 / 3; margin-bottom: .9rem; }
+.ds .card .card-img-wrap .card-img { width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; aspect-ratio: auto; transition: transform var(--dur-slower) var(--ease-out); }
+.ds .card:hover .card-img { transform: scale(1.045); }
+.ds .card h3 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.4rem, 1.15rem + .7vw, 1.8rem); font-weight: 400; line-height: 1.15; color: var(--t-ink); }
+.ds .card-date { font-size: var(--fs-label); letter-spacing: .16em; color: var(--t-accent); }
+.ds .card-more { align-self: flex-start; color: var(--t-ink); font-size: .9rem; }
+.ds .ds-linkrow { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.5rem; border-top: 1px solid var(--t-line); }
+.ds .ds-linkrow a { color: var(--t-ink); font-size: .95rem; }
+
+/* ── 15. About ──────────────────────────────────────────────────────────── */
+.ds .about-inner { grid-template-columns: 5fr 6fr; gap: clamp(2.5rem, 7vw, 7rem); }
+.ds .about-image { overflow: hidden; aspect-ratio: 4 / 5; }
+.ds .about-image img { width: 100%; height: 116%; margin-top: -8%; object-fit: cover; aspect-ratio: auto; }
+.ds .about-text p { font-size: var(--fs-lead); line-height: 1.65; color: var(--t-muted); max-width: 46ch; }
+
+/* ── 16. Booking ────────────────────────────────────────────────────────── */
+.ds .contact-section { background: var(--bg); }
+.ds .booking-inner { background: #fff; border: 1px solid var(--border); padding: clamp(1.5rem, 4vw, 3rem); text-align: left; box-shadow: 0 40px 80px -60px rgba(26,21,18,.35); }
+.ds .booking-form label { font-size: var(--fs-label); letter-spacing: .14em; }
+.ds .booking-form input, .ds .booking-form select, .ds .booking-form textarea {
+  min-height: 52px; background: var(--bg); border-color: var(--border);
+  transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), background-color var(--dur-fast);
+}
+.ds .booking-form input:focus, .ds .booking-form select:focus, .ds .booking-form textarea:focus { background: #fff; box-shadow: 0 0 0 3px rgba(200,155,74,.22); }
+
+/* ── 17. Footer (night) ─────────────────────────────────────────────────── */
+.ds footer { background: var(--night); border-top: 0; color: var(--cream); color-scheme: dark; }
+.ds .footer-name { color: var(--cream); font-weight: 300; font-size: clamp(2rem, 1.4rem + 2vw, 3rem); }
+.ds .footer-tagline, .ds .footer-links a, .ds .footer-contact a, .ds .footer-socials a, .ds .footer-bottom, .ds .footer-bottom a,
+.ds .footer-contact p { color: var(--cream-muted) !important; }
+.ds .footer-links a:hover, .ds .footer-contact a:hover, .ds .footer-socials a:hover, .ds .footer-bottom a:hover { color: var(--gold-lt) !important; }
+.ds .footer-bottom { border-top-color: rgba(243,236,224,.12); }
+.ds .footer-inner { padding-top: clamp(4rem, 8vw, 6rem); }
+
+/* Sticky mobile CTA: slides instead of snapping. */
+@media (max-width: 900px) {
+  .ds .sticky-mobile-cta { display: flex !important; transform: translateY(105%); transition: transform var(--dur-base) var(--ease-out); }
+  .ds.has-tall-hero .sticky-mobile-cta.past-hero, .ds:not(.has-tall-hero) .sticky-mobile-cta { transform: none; }
+}
+
+/* ── 18. Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .ds { --rise: 16px; }
+  .ds .services-grid { grid-template-columns: 1fr 1fr; }
+  .ds .services-grid > .service-card:nth-child(2) { margin-top: 0; }
+  .ds .services-grid > .service-card:nth-child(3) { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .ds .ds-proof-grid .ds-proof-video { grid-column: 1 / -1; }
+  .ds .ds-proof-grid .ds-proof-still { grid-column: 4 / -1; margin-top: .5rem; }
+  .ds .reviews-grid { grid-template-columns: 1fr; }
+  .ds .review-card { border-right: 0; border-bottom: 1px solid var(--t-line); padding: 2rem 0; }
+  .ds .ds-story-grid { grid-template-columns: 1fr; }
+  .ds .about-inner { grid-template-columns: 1fr; }
+  .ds .frame--wide { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 700px) {
+  .ds .services-grid { grid-template-columns: 1fr; }
+  .ds .services-grid > .service-card:nth-child(3) { grid-column: auto; aspect-ratio: 4 / 5; }
+  .ds .media-row { grid-template-columns: 1fr; }
+  .ds .ds-places li { grid-template-columns: 1fr; gap: .25rem; }
+  .ds .stats { padding: 1rem 0; }
+  .ds .stat-item { padding: .5rem .25rem; }
+  .ds .hero-content { padding-bottom: 3rem; }
+  .ds .hero-cue { display: none; }
+}
+
+/* ── 19. Reduced motion: no transforms, no autoplay, colour changes only ─ */
+@media (prefers-reduced-motion: reduce) {
+  .ds *, .ds *::before, .ds *::after { transition-property: color, background-color, border-color, opacity !important; animation: none !important; }
+  .ds nav.is-hidden { transform: none; }
+}
+html.force-reduce .ds *, html.force-reduce .ds *::before, html.force-reduce .ds *::after { animation: none !important; }
+
+/* Tablet: keep the desktop nav on one line (Check My Date never wraps). */
+.ds .btn-nav { white-space: nowrap; }
+@media (max-width: 1100px) {
+  .ds .nav-links { gap: 1.1rem; }
+  .ds .nav-links a { font-size: .72rem; letter-spacing: .05em; }
+  .ds .btn-nav { padding: .55rem .9rem; letter-spacing: .06em; }
+}
+
+/* ── 20. Audio player component (assets/js/audio-player.js) ─────────────── */
+.ds .media-player { max-width: 560px; padding: clamp(1.25rem, 3vw, 1.75rem); gap: 1.1rem; }
+.ds .ap-chapters { display: grid; margin-bottom: .55rem; }
+.ds .ap-chapter {
+  all: unset; cursor: pointer; padding: .45rem .6rem .35rem; border-left: 1px solid var(--t-line); min-height: 28px;
+  font-size: var(--fs-label); line-height: 1.3; letter-spacing: .12em; text-transform: uppercase; color: var(--t-muted);
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.ds .ap-chapter + .ap-chapter { border-left-color: var(--t-accent); }
+.ds .ap-chapter:hover, .ds .ap-chapter:focus-visible, .ds .ap-chapter.is-current { color: var(--t-accent); }
+.ds .ap-chapter.is-current { border-left-color: var(--t-accent); }
+.ds .ap { --p: 0%; display: grid; grid-template-columns: 56px 1fr; gap: 1rem; align-items: center; }
+.ds .ap-play {
+  width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+  background: var(--gold-btn); color: var(--text); transition: transform var(--dur-instant) var(--ease-standard), background-color var(--dur-fast);
+}
+.ds .ap-play:hover { background: var(--gold-lt); }
+.ds .ap-play:active { transform: scale(.95); }
+.ds .ap-play svg { width: 24px; height: 24px; }
+.ds .ap.is-buffering .ap-play { animation: apPulse 1s var(--ease-in-out) infinite alternate; }
+@keyframes apPulse { to { opacity: .6; } }
+.ds .ap-body { min-width: 0; }
+.ds .ap-track { position: relative; height: 44px; }
+.ds .ap-wave { position: absolute; inset: 0; color: var(--t-line); pointer-events: none; }
+.ds [data-theme="candle"] .ap-wave, .ds [data-theme="night"] .ap-wave { color: rgba(243,236,224,.22); }
+.ds .ap-wave svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+.ds .ap-wave--done { color: var(--t-accent) !important; clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.ds .ap--nowave .ap-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--t-line); }
+.ds .ap--nowave .ap-track::after { content: ""; position: absolute; left: 0; top: 50%; height: 2px; width: var(--p); background: var(--t-accent); }
+.ds .ap-mark { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--t-accent); opacity: .8; pointer-events: none; }
+/* The range input is the real control: full height for easy touch, invisible track, visible thumb. */
+.ds .ap-seek { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; padding: 0; border: 0; min-height: 0; }
+.ds .ap-seek::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+.ds .ap-seek::-moz-range-track { height: 100%; background: transparent; }
+.ds .ap-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 3px; height: 44px; background: var(--t-ink); border-radius: 2px; border: 0; }
+.ds .ap-seek::-moz-range-thumb { width: 3px; height: 44px; background: var(--t-ink); border-radius: 2px; border: 0; }
+.ds .ap-seek:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.ds .ap-row { display: flex; align-items: center; justify-content: space-between; margin-top: .5rem; }
+.ds .ap-time { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--t-muted); letter-spacing: .04em; }
+.ds .ap-cur { color: var(--t-ink); }
+.ds .ap-skips { display: flex; gap: .35rem; }
+.ds .ap-skip {
+  all: unset; cursor: pointer; position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: var(--t-muted);
+  border-radius: 50%; transition: color var(--dur-fast), background-color var(--dur-fast);
+}
+.ds .ap-skip svg { width: 26px; height: 26px; grid-area: 1 / 1; }
+.ds .ap-skip span { grid-area: 1 / 1; font-size: .5rem; font-weight: 500; padding-top: 3px; }
+.ds .ap-skip:hover, .ds .ap-skip:focus-visible { color: var(--t-ink); background: rgba(127,127,127,.12); }
+.ds .ap-skip:focus-visible, .ds .ap-play:focus-visible, .ds .ap-chapter:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* ── 21. Rotating headline pause control (WCAG 2.2.2) ───────────────────── */
+.ds .rot-toggle {
+  position: absolute; z-index: 11; right: var(--gutter); top: clamp(1rem, 2.5vh, 1.5rem);
+  display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .8rem .45rem .55rem; cursor: pointer;
+  background: rgba(12,11,10,.35); color: rgba(253,250,246,.85); border: 1px solid rgba(253,250,246,.3); border-radius: 999px;
+  font: 500 .68rem/1 'Inter', sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  transition: border-color var(--dur-fast), color var(--dur-fast), background-color var(--dur-fast);
+}
+.ds .rot-toggle:hover, .ds .rot-toggle:focus-visible { color: #fff; border-color: rgba(253,250,246,.7); }
+.ds .rot-toggle svg { width: 14px; height: 14px; }
+@media (max-width: 700px) { .ds .rot-toggle { top: 1rem; } .ds .rot-toggle .rot-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .ds .rot-toggle { padding: .55rem; } }
+
+/* ── 22. Footer on design-system pages (night) ──────────────────────────── */
+.ds .footer-heading { color: var(--gold-lt); }
+.ds .footer-area { color: var(--cream-muted); }
+.ds .footer-col a { width: fit-content; }
+@media (max-width: 700px) {
+  .ds .ap { grid-template-columns: 48px 1fr; gap: .75rem; }
+  .ds .ap-play { width: 48px; height: 48px; }
+  .ds .ap-chapter { text-transform: none; letter-spacing: .01em; font-size: .78rem; padding: .35rem .45rem; }
+}

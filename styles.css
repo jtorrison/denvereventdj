@@ -1,12 +1,12 @@
+/* Inter 500, Cormorant 400/400 italic/600 are declared in script.js and load
+   right after the page's load event, so they don't compete with the hero photo
+   on slow connections (measured Dec 2026: mobile LCP 3.9s -> ~2.4s with the
+   hero <img> + deferred posters). */
 /* ── Fonts (self-hosted, latin subset; SIL OFL, licenses in /assets/fonts/) ── */
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 300; font-display: swap; src: url('/assets/fonts/inter-latin-300-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/inter-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('/assets/fonts/inter-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-300-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 300; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-300-italic.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2'); }
 
 /* ── Reset & Base ───────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,6 +23,12 @@
   --gold-lt:  #d6ae66;  /* hover shade for gold-btn backgrounds */
   --gold-deep: #7d5f28; /* small gold text on --surface/--surface2 (4.5:1+) */
   --max-w:    1100px;
+  /* Design-system tones (assets/css/system.css): candlelight and night
+     sections, with their text colours. Tested in scripts/check_contrast.py. */
+  --umber:       #221a13;
+  --night:       #0f0c0a;
+  --cream:       #f3ece0;
+  --cream-muted: #c9bfae;
 }
 
 html { scroll-behavior: smooth; }
@@ -228,16 +234,16 @@ nav {
 .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url('/assets/photos/2023-01_moss-denver_delpiccolo_fists-up-dance-floor.webp');
   background-size: cover;
   background-position: center 30%;
   transform: scale(1.03);
   transition: transform 8s ease;
 }
 .hero:hover .hero-bg { transform: scale(1.0); }
+.hero-bg picture, .hero-bg img { display: block; width: 100%; height: 100%; }
+.hero-bg img { object-fit: cover; object-position: center 30%; }
 @media (max-width: 700px) {
   /* Portrait crop: phones only show the middle third of the wide photo. */
-  .hero-bg { background-image: url('/assets/photos/crops/2023-01_moss-denver_delpiccolo_fists-up-dance-floor_portrait.webp'); }
 }
 
 .hero-overlay {
@@ -969,12 +975,20 @@ footer { background: var(--surface); border-top: 1px solid var(--border); }
 .footer-inner {
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: 3.5rem 2.5rem;
+  padding: 3.5rem 2.5rem 3rem;
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 3rem;
+  grid-template-columns: 1.6fr 1fr 1fr 1.25fr;
+  gap: 2.5rem 3rem;
   align-items: start;
 }
+.footer-heading {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  margin-bottom: 1rem;
+}
+.footer-area { margin-top: 1.25rem; font-size: 0.78rem; line-height: 1.6; color: var(--muted); }
 
 .footer-name {
   font-family: 'Cormorant Garamond', serif;
@@ -985,7 +999,7 @@ footer { background: var(--surface); border-top: 1px solid var(--border); }
 }
 .footer-tagline { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.05em; }
 
-.footer-links, .footer-contact { display: flex; flex-direction: column; gap: 0.75rem; }
+.footer-links, .footer-contact { display: flex; flex-direction: column; gap: 0.6rem; }
 .footer-links a, .footer-contact a {
   font-size: 0.85rem;
   color: var(--muted);
@@ -1108,8 +1122,9 @@ footer { background: var(--surface); border-top: 1px solid var(--border); }
   .about-inner { grid-template-columns: 1fr; gap: 2.5rem; }
   .about-image img { aspect-ratio: 16/9; }
   .booking-inner { grid-template-columns: 1fr; }
-  .footer-inner { grid-template-columns: 1fr 1fr; }
-  .footer-brand { grid-column: 1 / -1; }
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 2.25rem 2rem; }
+  .footer-brand, .footer-contact { grid-column: 1 / -1; }
+  .footer-contact .footer-socials { margin-top: 0.25rem; }
   .stats { grid-template-columns: 1fr 1fr 1fr; }
 }
 
@@ -1128,7 +1143,7 @@ footer { background: var(--surface); border-top: 1px solid var(--border); }
   .faq-a-wrap { padding: 0 1.25rem 1.5rem; }
   .form-row { grid-template-columns: 1fr; }
   .contact-options { flex-direction: column; }
-  .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; padding: 3rem 1.25rem 2.5rem; }
   section:not(.hero):not(.stats):not(.hero-light):not(.error-page) { padding: 2.625rem 0; }
   .hero-light { padding: 2.5rem 0 2rem; }
   .phone-bar { display: none; }
