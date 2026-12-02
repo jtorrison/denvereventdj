@@ -62,10 +62,9 @@
   </script>
 
   <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" as="image" href="/assets/photos/crops/2023-01_moss-denver_delpiccolo_fists-up-dance-floor_portrait.webp" media="(max-width: 700px)" fetchpriority="high" />
-  <link rel="preload" as="image" href="/assets/photos/2023-01_moss-denver_delpiccolo_fists-up-dance-floor.webp" media="(min-width: 701px)" fetchpriority="high" />
-  <link rel="stylesheet" href="/styles.css?v=20261102" />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-300-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css?v=20261201" />
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-QXX13HK13B"></script>
@@ -113,7 +112,15 @@
 
   <!-- ── HERO ────────────────────────────────────── -->
   <section class="hero">
-    <div class="hero-bg"></div>
+    <div class="hero-bg">
+      <picture>
+        <source media="(max-width: 700px)" type="image/avif" srcset="/assets/photos/hero/fists-up-dance-floor-portrait-600w.avif 600w, /assets/photos/hero/fists-up-dance-floor-portrait-800w.avif 800w, /assets/photos/hero/fists-up-dance-floor-portrait-1000w.avif 1000w" sizes="100vw" />
+        <source media="(max-width: 700px)" type="image/webp" srcset="/assets/photos/hero/fists-up-dance-floor-portrait-600w.webp 600w, /assets/photos/hero/fists-up-dance-floor-portrait-800w.webp 800w, /assets/photos/hero/fists-up-dance-floor-portrait-1000w.webp 1000w" sizes="100vw" />
+        <source type="image/avif" srcset="/assets/photos/hero/fists-up-dance-floor-1200w.avif 1200w, /assets/photos/hero/fists-up-dance-floor-1600w.avif 1600w, /assets/photos/hero/fists-up-dance-floor-2400w.avif 2400w" sizes="100vw" />
+        <source type="image/webp" srcset="/assets/photos/hero/fists-up-dance-floor-1200w.webp 1200w, /assets/photos/hero/fists-up-dance-floor-1600w.webp 1600w, /assets/photos/hero/fists-up-dance-floor-2400w.webp 2400w" sizes="100vw" />
+        <img src="/assets/photos/2023-01_moss-denver_delpiccolo_fists-up-dance-floor.webp" srcset="/assets/photos/sizes/2023-01_moss-denver_delpiccolo_fists-up-dance-floor-480w.webp 480w, /assets/photos/sizes/2023-01_moss-denver_delpiccolo_fists-up-dance-floor-800w.webp 800w, /assets/photos/sizes/2023-01_moss-denver_delpiccolo_fists-up-dance-floor-1200w.webp 1200w, /assets/photos/2023-01_moss-denver_delpiccolo_fists-up-dance-floor.webp 2000w" sizes="100vw" alt="Wedding guests with their fists in the air on a packed dance floor at Moss Denver" width="2000" height="1334" fetchpriority="high" decoding="async" />
+      </picture>
+    </div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
       <h1>Denver's Favorite<br /><em class="rotating-text">Wedding DJ</em></h1>
@@ -179,7 +186,7 @@
           </div>
         </a>
         <a href="/parties/" class="service-card">
-          <video class="service-card-video" muted loop playsinline preload="none" data-autoplay-inview poster="/assets/videos/2026_cu-boulder_campus-event_360-loop-muted_poster.webp" aria-hidden="true">
+          <video class="service-card-video" muted loop playsinline preload="none" data-autoplay-inview data-poster="/assets/videos/2026_cu-boulder_campus-event_360-loop-muted_poster.webp" aria-hidden="true">
             <source src="/assets/videos/2026_cu-boulder_campus-event_360-loop-muted.mp4" type="video/mp4" />
           </video>
           <div class="service-card-content">
@@ -204,7 +211,7 @@
   <section style="background:var(--surface);border-top:1px solid var(--border);">
     <div class="section-inner">
       <div class="about-image-row">
-        <video controls playsinline preload="none" poster="/assets/videos/2026-08-29_boulder-flower-farm_krawczyk_packed-dance-floor_poster.webp" aria-label="Guests packing the dance floor in the tent at Jono and Sloane's wedding at Boulder Flower Farm">
+        <video controls playsinline preload="none" data-poster="/assets/videos/2026-08-29_boulder-flower-farm_krawczyk_packed-dance-floor_poster.webp" aria-label="Guests packing the dance floor in the tent at Jono and Sloane's wedding at Boulder Flower Farm">
           <source src="/assets/videos/2026-08-29_boulder-flower-farm_krawczyk_packed-dance-floor.mp4" type="video/mp4" />
         </video>
         <img src="/assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp" srcset="/assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-480w.webp 480w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-800w.webp 800w, /assets/photos/sizes/2024-05-25_chautauqua_papazian_ceremony-flatirons-1200w.webp 1200w, /assets/photos/2024-05-25_chautauqua_papazian_ceremony-flatirons.webp 2000w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" alt="Ceremony chairs and arbor set up beneath the Flatirons at the Papazian wedding at Chautauqua in Boulder" loading="lazy" decoding="async" />
@@ -481,7 +488,7 @@
 </div>
 <!-- /PARTIAL:FOOTER -->
 
-  <script src="/script.js?v=20261030"></script>
+  <script src="/script.js?v=20261201"></script>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>

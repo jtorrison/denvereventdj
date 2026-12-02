@@ -1,12 +1,12 @@
+/* Inter 500, Cormorant 400/400 italic/600 are declared in script.js and load
+   right after the page's load event, so they don't compete with the hero photo
+   on slow connections (measured Dec 2026: mobile LCP 3.9s -> ~2.4s with the
+   hero <img> + deferred posters). */
 /* ── Fonts (self-hosted, latin subset; SIL OFL, licenses in /assets/fonts/) ── */
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 300; font-display: swap; src: url('/assets/fonts/inter-latin-300-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/inter-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('/assets/fonts/inter-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-300-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 300; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-300-italic.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url('/assets/fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2'); }
 
 /* ── Reset & Base ───────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -228,16 +228,16 @@ nav {
 .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url('/assets/photos/2023-01_moss-denver_delpiccolo_fists-up-dance-floor.webp');
   background-size: cover;
   background-position: center 30%;
   transform: scale(1.03);
   transition: transform 8s ease;
 }
 .hero:hover .hero-bg { transform: scale(1.0); }
+.hero-bg picture, .hero-bg img { display: block; width: 100%; height: 100%; }
+.hero-bg img { object-fit: cover; object-position: center 30%; }
 @media (max-width: 700px) {
   /* Portrait crop: phones only show the middle third of the wide photo. */
-  .hero-bg { background-image: url('/assets/photos/crops/2023-01_moss-denver_delpiccolo_fists-up-dance-floor_portrait.webp'); }
 }
 
 .hero-overlay {
